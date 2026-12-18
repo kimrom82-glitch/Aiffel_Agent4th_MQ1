@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>크리스마스 입양 매칭 — 새 가족을 기다리는 친구들</title>
   <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/fonts/gaegu/gaegu.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div class="snow" aria-hidden="true"></div>
   <header class="app-header">
     <h1 class="app-title">새 가족을 기다리는 친구들</h1>
     <p class="app-subtitle">왼쪽으로 넘기고, 오른쪽으로 만나 보세요</p>
@@ -60,7 +62,12 @@
     <button id="shelter-close" class="btn btn--pick" type="button">계속 둘러보기</button>
   </dialog>
 
+  <!-- 배경음악: 버튼을 눌러야 재생 (자동 재생 없음), 누르기 전에는 내려받지 않음 -->
+  <audio id="bgm" src="assets/bgm.mp3" preload="none" loop></audio>
+  <button id="bgm-toggle" class="bgm-toggle" type="button" aria-pressed="false" aria-label="배경음악 켜기">🔈</button>
+
   <script src="config.js"></script>
   <script src="app.js"></script>
+  <script src="music.js"></script>
 </body>
 </html>

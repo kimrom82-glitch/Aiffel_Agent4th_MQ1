@@ -180,7 +180,7 @@ WU-00 ─┬─ WU-01 ─┐
 ### WU-06 · 크리스마스 테마
 - **목표**: 기능 변경 없이 **디자인만** 크리스마스 테마 적용 (**시간 15분 제한**, C6)
 - **읽을 문서**: PRD F5, TECH_SPEC 9장
-- **작업 범위**: `front/styles.css`, 필요 시 `front/index.html` 의 장식 요소, `front/assets/`
+- **작업 범위**: `front/styles.css`, 필요 시 `front/index.html` 의 장식 요소, `front/assets/`, (사용자 요청 추가) 배경음악 버튼용 `front/music.js`
   - 필수: 빨강·초록·금색 팔레트, 제목 폰트, 카드 리본(또는 이모지) 장식
   - 선택(시간이 남을 때만): CSS 눈 효과 (`prefers-reduced-motion` 시 끔)
 - **범위 밖**: `app.js` 로직 변경

@@ -164,3 +164,236 @@ body {
 .shelter-tel { font-size: 1.15rem; font-weight: 700; color: #0a58ca; }
 .shelter-note { margin: 0 0 16px; color: #666; font-size: 0.9rem; }
 .shelter-dialog .btn { width: 100%; }
+
+/* =====================================================================
+   크리스마스 테마 (WU-06) — 위 기본 레이아웃을 덮어쓴다. 분위기: 따뜻하고 포근하게.
+   배경: assets/christmas-bg.webp (사용자 제공 실사 이미지, 액자 안은 비워 둠).
+   카드는 배경 속 액자 안쪽 자리에 겹쳐 놓는다 → 화면 높이(--H) 기준으로 배치.
+   배경 원본 1344×756 에서 액자 안쪽 칸: x 513~830, y 182~625.
+   주의: .card--top 에는 transform 을 주지 않는다 (app.js 가 inline 으로 제어).
+   ===================================================================== */
+:root {
+  --xmas-red: #a8232b;
+  --xmas-red-dark: #7f1820;
+  --xmas-green: #2f5d3a;
+  --xmas-gold: #b8893a;
+  --xmas-gold-light: #e8cf94;
+  --xmas-cream: #fffaf0;
+  --xmas-paper: #e4dac9;          /* 배경 액자 종이색 (투명 영역 채움용) */
+  --xmas-ink: #4a2e1f;
+
+  --H: 100vh;                                          /* 배경 이미지 높이 = 화면 높이 */
+  --frame-w: min(calc(var(--H) * 0.4193), 92vw);       /* 액자 안쪽 칸 폭 (317/756) */
+  --frame-h: calc(var(--frame-w) * 1.3975);            /* 안쪽 칸 비율 443/317 */
+  --frame-top: calc(var(--H) * 0.2407);                /* 182/756 */
+}
+@supports (height: 100svh) { :root { --H: 100svh; } }
+
+body {
+  position: relative;
+  min-height: var(--H);
+  color: var(--xmas-ink);
+  background: #d9c7ad;
+}
+/* 실사 배경: 화면 높이에 맞춰 가운데 정렬 (액자가 항상 화면 가운데) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    url("assets/christmas-bg.webp") center top / auto var(--H) no-repeat,
+    linear-gradient(90deg, #cdb99c, #efe3d0 50%, #cdb99c);
+}
+
+/* 헤더: 화면 맨 위(트리 앞) 크림색 리본 띠 */
+.app-header {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--H) * 0.012);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 94vw;
+  padding: 6px 20px 8px;
+  background: rgba(255, 250, 240, 0.9);
+  border: 2px solid var(--xmas-gold-light);
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(74, 46, 31, 0.25);
+}
+.app-title {
+  font-family: "Nanum Myeongjo", "Batang", "바탕", "AppleMyungjo", "Noto Serif KR", Georgia, serif;
+  font-weight: 800;
+  font-size: min(3.2vh, 5.4vw, 1.6rem);
+  white-space: nowrap;
+  line-height: 1.25;
+  color: var(--xmas-red);
+}
+.app-title::before { content: "🎄 "; font-size: 0.85em; }
+.app-subtitle { margin-top: 2px; color: var(--xmas-ink); font-size: min(1.7vh, 3.4vw, 0.9rem); white-space: nowrap; }
+
+/* 카드·상태 화면 영역 = 액자 안쪽 칸 */
+.app-main {
+  position: absolute;
+  z-index: 1;
+  top: var(--frame-top);
+  left: 50%;
+  width: var(--frame-w);
+  max-width: none;
+  margin-left: calc(var(--frame-w) / -2);
+  padding: 0;
+  display: block;
+}
+.deck,
+.status {
+  width: 100%;
+  height: var(--frame-h);
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+}
+
+/* 상태 화면: 액자 종이 위 글씨처럼 */
+.status {
+  background: rgba(255, 250, 240, 0.6);
+  border-radius: 4px;
+  color: var(--xmas-ink);
+}
+
+/* 카드: 액자 속 사진처럼 (얇은 금색 테두리) + 🎀 */
+.card {
+  background: var(--xmas-cream);
+  border: 2px solid var(--xmas-gold);
+  border-radius: 4px;
+  box-shadow: 0 4px 14px rgba(74, 46, 31, 0.3);
+}
+.card::after {
+  content: "🎀";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 40px;
+  margin-left: -20px;
+  text-align: center;
+  font-size: 28px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
+  pointer-events: none;
+}
+.card-image { background: #efe5d3; }
+.card-desc {
+  padding: 10px 14px 12px;
+  font-size: clamp(0.85rem, 1.9vh, 1rem);
+  color: var(--xmas-ink);
+  border-top: 1px solid var(--xmas-gold-light);
+}
+.card--top:focus-visible { outline-color: var(--xmas-red); }
+
+.card-badge { top: 28px; background: rgba(255, 250, 240, 0.92); }
+.card-badge--skip { color: var(--xmas-ink); }
+.card-badge--pick { color: var(--xmas-red); }
+
+/* 버튼: 액자 아랫단 위 */
+.actions {
+  position: absolute;
+  top: calc(100% + var(--H) * 0.018);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(112%, calc(100vw - 16px));
+}
+.btn {
+  min-height: max(44px, calc(var(--H) * 0.058));
+  border-color: var(--xmas-gold);
+  background: var(--xmas-cream);
+  color: var(--xmas-green);
+  box-shadow: 0 3px 10px rgba(74, 46, 31, 0.3);
+}
+.btn:hover:not(:disabled) { background: #fff; }
+.btn:focus-visible { outline-color: var(--xmas-red); }
+.btn--pick { background: var(--xmas-red); color: #fff; }
+.btn--pick:hover:not(:disabled) { background: var(--xmas-red-dark); }
+/* 비활성 버튼: 반투명 대신 색만 흐리게 (배경 액자 글씨가 비쳐 보이지 않게) */
+.btn:disabled { opacity: 1; filter: grayscale(0.5) brightness(0.92); }
+
+/* 보호소 모달 */
+.shelter-dialog {
+  background: var(--xmas-cream);
+  color: var(--xmas-ink);
+  border-top: 8px solid var(--xmas-red);
+  box-shadow: 0 0 0 3px var(--xmas-gold-light), 0 10px 40px rgba(0, 0, 0, 0.4);
+}
+.shelter-dialog::backdrop { background: rgba(60, 30, 18, 0.6); }
+.shelter-title {
+  font-family: "Nanum Myeongjo", "Batang", "바탕", "AppleMyungjo", "Noto Serif KR", Georgia, serif;
+  color: var(--xmas-red);
+}
+.shelter-title::before { content: "🎁 "; }
+.shelter-info dt { color: var(--xmas-green); }
+.shelter-tel { color: var(--xmas-red); }
+.shelter-dialog .btn { color: #fff; }
+
+/* 눈 효과: 클릭을 막지 않음, 움직임 줄이기 설정 시 끔 */
+.snow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(3px 3px at 20px 30px, rgba(255, 255, 255, 0.9), transparent 60%),
+    radial-gradient(2px 2px at 90px 120px, rgba(255, 255, 255, 0.8), transparent 60%),
+    radial-gradient(4px 4px at 160px 60px, rgba(255, 255, 255, 0.7), transparent 60%),
+    radial-gradient(2px 2px at 230px 170px, rgba(255, 255, 255, 0.85), transparent 60%),
+    radial-gradient(3px 3px at 60px 200px, rgba(255, 255, 255, 0.6), transparent 60%);
+  background-size: 260px 240px;
+  animation: snow-fall 14s linear infinite;
+}
+@keyframes snow-fall {
+  from { background-position: 0 0; }
+  to   { background-position: 60px 240px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snow { animation: none; }
+}
+
+/* 배경음악 켜기/끄기 버튼 (오른쪽 아래, 카드·버튼과 겹치지 않는 자리) */
+.bgm-toggle {
+  position: fixed;
+  z-index: 3;
+  right: 12px;
+  bottom: 12px;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 2px solid var(--xmas-gold);
+  border-radius: 50%;
+  background: rgba(255, 250, 240, 0.92);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(74, 46, 31, 0.3);
+}
+.bgm-toggle:hover { background: #fff; }
+.bgm-toggle:focus-visible { outline: 3px solid var(--xmas-red); outline-offset: 2px; }
+.bgm-toggle[aria-pressed="true"] { border-color: var(--xmas-red); }
+
+/* 글씨체: 개구(Gaegu, 귀여운 손글씨) — assets/fonts/gaegu/ 자체 호스팅 (OFL).
+   화면에 쓰인 글자의 조각만 내려받음(unicode-range). 불러오기 전에는 시스템 글꼴로 먼저 보임(swap). */
+.app-title,
+.app-subtitle,
+.card-desc,
+.status-message,
+.btn,
+.shelter-title,
+.shelter-info,
+.shelter-note {
+  font-family: "Gaegu", system-ui, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  font-weight: 700;
+}
+.app-title { font-size: min(3.6vh, 6vw, 1.8rem); letter-spacing: 0.01em; }
+.app-subtitle { font-size: min(1.95vh, 3.8vw, 1rem); }
+.card-desc { font-size: clamp(0.95rem, 2.1vh, 1.1rem); line-height: 1.35; }
+.status-message { font-size: 1.25rem; }
+.btn { font-size: 1.1rem; }
+.shelter-title { font-size: 1.45rem; }
+.shelter-info, .shelter-note { font-size: 1.05rem; }

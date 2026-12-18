@@ -9,9 +9,9 @@
 
 | 항목 | 값 |
 |---|---|
-| **현재 단위** | **WU-06 · 크리스마스 테마** |
-| 다음 단위 | WU-07 · 프론트–백엔드 연동 |
-| 직전 인계 문서 | [handoff/WU-05.md](handoff/WU-05.md) |
+| **현재 단위** | **WU-07 · 프론트–백엔드 연동** |
+| 다음 단위 | WU-08 · Render 배포 |
+| 직전 인계 문서 | [handoff/WU-06.md](handoff/WU-06.md) |
 | 미결 사항 | **없음** — 전부 결정됨 ([5. 주요 결정 요약](#5-주요-결정-요약)) |
 
 ---
@@ -42,7 +42,7 @@
 | WU-03 정규화 + 동기화 | ✅ | back | TECH 4·5.3 | WU-01, WU-02 | `back/src/services/`, `back/scripts/`, `back/test/` |
 | WU-04 API 서버 + 보안 | ✅ | back | TECH 6·7, CHECK 2.2·3.3·3.5·3.6 | WU-03 | `back/src/` |
 | WU-05 카드·스와이프·보호소 (목업) | ✅ | front | PRD 3·4, TECH 6.2·9 | WU-00 | `front/` |
-| WU-06 크리스마스 테마 | ⬜ | front | PRD F5, TECH 9 | WU-05 | `front/styles.css`, `front/assets/` |
+| WU-06 크리스마스 테마 | ✅ | front | PRD F5, TECH 9 | WU-05 | `front/styles.css`, `front/assets/` |
 | WU-07 프론트–백엔드 연동 | ⬜ | front | TECH 6.2·8.4·9, CHECK 2.1 | WU-04, WU-06 | `front/app.js`, `front/config.js` |
 | WU-08 Render 배포 | ⬜ | 배포 | TECH 7.1·8 | WU-07 | Render 서비스 2개 |
 | WU-09 최종 점검 | ⬜ | 전체 | CHECK 전체, PRD 5·6 | WU-08 (+ 필요 시 전체) | `4_FINAL_CHECKLIST.md` 결과 칸 |
