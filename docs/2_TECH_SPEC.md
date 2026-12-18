@@ -166,6 +166,7 @@ revoke all on public.rescue_animals from anon, authenticated;
 ### 5.3 동기화 규칙
 1. 공공 API에서 `state=protect`, 최근 공고순으로 최대 `SYNC_MAX_ROWS`(기본 300)건을 가져온다.
 2. 필수값(사진, 보호소 이름·전화)이 없는 항목은 건너뛴다.
+   - 2a. **사진이 실제로 열리지 않는 항목(원본 서버 404·오류 페이지·10초 초과)도 건너뛴다** — 화면에서 브라우저 콘솔 에러가 나는 데이터는 넣지 않는다. 사진 서버는 `application/octet-stream` 으로 응답하므로 "200 이면서 `text/*`·`application/json` 이 아님"을 통과 기준으로 한다. 동시 10개씩 확인. **절반 넘게 실패하면 사진 서버 장애로 보고 동기화를 중단**(DB 변경 없음 → 전체 삭제 방지). (2026-12-18 사용자 결정, WU-07)
 3. `desertion_no` 기준으로 **upsert** 한다 (`synced_at = 이번 동기화 시작 시각`).
 4. 전체 동기화가 **성공했을 때만**, 이번에 갱신되지 않은 행(`synced_at < 시작 시각`)을 삭제한다 → 입양·반환된 동물 정리.
 5. 하나의 트랜잭션으로 처리한다.
@@ -298,4 +299,5 @@ revoke all on public.rescue_animals from anon, authenticated;
 | T5 | DB 폴더 이름 | `DB/` |
 | T6 | Supabase 프로젝트 | **서울 리전(`ap-northeast-2`)에 새 프로젝트 생성** (기존 "ToDo Project"는 건드리지 않음) |
 | T7 | 공공데이터포털 API 키 | 승인 완료, 요청 주소 확인 (4장) |
+| T8 | 원본 서버에서 사진이 안 열리는(404) 동물 | **동기화 때 사진을 확인해 제외** (5.3-2a). 콘솔 에러가 나는 데이터는 넣지 않는다 (WU-07) |
 | C1 | Supabase 공개 키로 직접 읽기 | **차단** — 공개 역할 정책 없음, 권한 회수 (5.2) |

@@ -1,5 +1,6 @@
 // 공공 API → DB 동기화 (TECH_SPEC 5.3).
 // 1) 보호중·최근 공고순 최대 maxRows 건 조회  2) 필수값 없는 항목 제외
+// 2a) 사진이 열리지 않는(404 등) 항목 제외 — 화면 콘솔 에러 방지
 // 3) desertion_no 기준 upsert (synced_at = 이번 동기화 시작 시각)
 // 4) 성공했을 때만 이번에 갱신되지 않은 행 삭제  5) 하나의 트랜잭션
 // SQL 은 고정 문자열 + 파라미터 배열만 사용한다 (S4). 문자열 이어붙이기 금지.
@@ -76,14 +77,62 @@ export async function writeRows(pool, rows) {
   }
 }
 
+// ---------- 사진 확인 (TECH 5.3-2a) ----------
+// 원본 서버에서 열리지 않는 사진(404 등)은 화면에서 브라우저 콘솔 에러를 내므로 저장하지 않는다.
+const IMAGE_CHECK_CONCURRENCY = 10;
+const IMAGE_CHECK_TIMEOUT_MS = 10000;
+// 이 비율보다 많이 실패하면 사진 서버 장애로 보고 동기화를 중단한다 (전체 삭제 방지)
+const MAX_BROKEN_RATIO = 0.5;
+
+/** 사진 주소가 200 으로 열리는지(오류 페이지 아님) 확인한다. 실패·시간 초과는 false. */
+export async function isImageReachable(url, fetchImpl = fetch, timeoutMs = IMAGE_CHECK_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetchImpl(url, { method: 'GET', signal: controller.signal, redirect: 'follow' });
+    const type = (res.headers && typeof res.headers.get === 'function' && res.headers.get('content-type')) || '';
+    try {
+      await res.body?.cancel(); // 본문은 필요 없음
+    } catch {
+      // 무시
+    }
+    // 원본 서버는 사진을 application/octet-stream 으로 주므로, 200 이면서 오류 페이지(text·json)가 아니면 통과
+    return res.status === 200 && !/^(text\/|application\/json)/i.test(type);
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** 사진이 열리는 행만 남긴다. 실패가 너무 많으면 예외 (DB 변경 없음). */
+export async function filterReachableImages(rows, { fetchImpl = fetch, concurrency = IMAGE_CHECK_CONCURRENCY } = {}) {
+  const ok = new Array(rows.length).fill(false);
+  let next = 0;
+  async function worker() {
+    while (next < rows.length) {
+      const i = next++;
+      ok[i] = await isImageReachable(rows[i].image_url, fetchImpl);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(concurrency, rows.length) }, worker));
+  const kept = rows.filter((_, i) => ok[i]);
+  const broken = rows.length - kept.length;
+  if (rows.length > 0 && broken / rows.length > MAX_BROKEN_RATIO) {
+    throw new Error(`사진 확인 실패가 ${broken}/${rows.length}건으로 너무 많아 동기화를 중단했습니다 (DB 변경 없음).`);
+  }
+  return { rows: kept, broken };
+}
+
 /**
  * 동기화 1회 실행.
- * @param {{ pool: import('pg').Pool, apiKey: string, maxRows?: number, fetchImpl?: typeof fetch }} options
- * @returns {Promise<{ fetched: number, skipped: number, upserted: number, deleted: number }>}
+ * @param {{ pool: import('pg').Pool, apiKey: string, maxRows?: number, fetchImpl?: typeof fetch, imageFetchImpl?: typeof fetch }} options
+ * @returns {Promise<{ fetched: number, skipped: number, brokenImages: number, upserted: number, deleted: number }>}
  */
-export async function runSync({ pool, apiKey, maxRows = 300, fetchImpl }) {
+export async function runSync({ pool, apiKey, maxRows = 300, fetchImpl, imageFetchImpl = fetch }) {
   const items = await fetchProtectedAnimals({ apiKey, maxRows, fetchImpl });
-  const { rows, skipped } = normalizeItems(items);
+  const normalized = normalizeItems(items);
+  const { rows, broken } = await filterReachableImages(normalized.rows, { fetchImpl: imageFetchImpl });
   const { upserted, deleted } = await writeRows(pool, rows);
-  return { fetched: items.length, skipped, upserted, deleted };
+  return { fetched: items.length, skipped: normalized.skipped, brokenImages: broken, upserted, deleted };
 }

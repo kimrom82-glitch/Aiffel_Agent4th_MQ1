@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { writeRows, runSync, toColumnArrays } from '../src/services/sync.js';
+import { writeRows, runSync, toColumnArrays, isImageReachable, filterReachableImages } from '../src/services/sync.js';
 import { normalizeItems } from '../src/services/publicApi.js';
 import { safeErrorMessage } from '../src/db.js';
 
@@ -67,8 +67,8 @@ test('runSync: 공공 API 오류면 DB 를 건드리지 않는다', async () => 
 test('runSync: fixture 로 끝까지 실행하면 건수를 돌려준다', async () => {
   const pool = fakePool();
   const fetchImpl = async () => ({ status: 200, text: async () => JSON.stringify(fixture) });
-  const result = await runSync({ pool, apiKey: 'k', fetchImpl });
-  assert.deepEqual(result, { fetched: 5, skipped: 0, upserted: 5, deleted: 2 });
+  const result = await runSync({ pool, apiKey: 'k', fetchImpl, imageFetchImpl: imageFetch() });
+  assert.deepEqual(result, { fetched: 5, skipped: 0, brokenImages: 0, upserted: 5, deleted: 2 });
 });
 
 test('toColumnArrays: 빈 값은 null', () => {
@@ -82,4 +82,57 @@ test('safeErrorMessage: 접속 문자열을 가린다', () => {
   const msg = safeErrorMessage(new Error('connect failed postgresql://user:pw@host:5432/db'));
   assert.ok(!msg.includes('pw@host'));
   assert.match(msg, /postgresql:\/\/\*\*\*/);
+});
+
+// ---------- 사진 확인 (TECH 5.3-2a) ----------
+
+/** 가짜 사진 서버: badUrls 는 404, throwUrls 는 네트워크 오류, 나머지는 200 image/jpeg */
+function imageFetch({ badUrls = [], throwUrls = [], type = 'image/jpeg' } = {}) {
+  const calls = [];
+  const fn = async (url) => {
+    calls.push(url);
+    if (throwUrls.includes(url)) throw new Error('network');
+    const status = badUrls.includes(url) ? 404 : 200;
+    return { status, headers: { get: () => (status === 200 ? type : 'text/html') }, body: { cancel: async () => {} } };
+  };
+  fn.calls = calls;
+  return fn;
+}
+
+test('isImageReachable: 200 사진만 true, 404·오류 페이지(html)·네트워크 오류는 false', async () => {
+  assert.equal(await isImageReachable('https://a/1.jpg', imageFetch()), true);
+  assert.equal(await isImageReachable('https://a/1.jpg', imageFetch({ type: 'application/octet-stream' })), true);
+  assert.equal(await isImageReachable('https://a/1.jpg', imageFetch({ badUrls: ['https://a/1.jpg'] })), false);
+  assert.equal(await isImageReachable('https://a/1.jpg', imageFetch({ type: 'text/html' })), false);
+  assert.equal(await isImageReachable('https://a/1.jpg', imageFetch({ throwUrls: ['https://a/1.jpg'] })), false);
+});
+
+test('filterReachableImages: 사진이 안 열리는 행만 빠진다 (순서 유지)', async () => {
+  const bad = [rows[1].image_url];
+  const result = await filterReachableImages(rows, { fetchImpl: imageFetch({ badUrls: bad }) });
+  assert.equal(result.broken, 1);
+  assert.deepEqual(result.rows.map((r) => r.desertion_no), rows.filter((_, i) => i !== 1).map((r) => r.desertion_no));
+});
+
+test('filterReachableImages: 절반 넘게 실패하면 중단 (사진 서버 장애로 전체 삭제 방지)', async () => {
+  const bad = rows.slice(0, 3).map((r) => r.image_url);
+  await assert.rejects(filterReachableImages(rows, { fetchImpl: imageFetch({ badUrls: bad }) }), /너무 많아/);
+});
+
+test('runSync: 사진 404 행은 저장하지 않는다', async () => {
+  const pool = fakePool();
+  const fetchImpl = async () => ({ status: 200, text: async () => JSON.stringify(fixture) });
+  const result = await runSync({ pool, apiKey: 'k', fetchImpl, imageFetchImpl: imageFetch({ badUrls: [rows[0].image_url] }) });
+  assert.equal(result.brokenImages, 1);
+  assert.equal(result.upserted, 4);
+  const upsert = pool.log.find((q) => q.sql === 'insert into');
+  assert.ok(!upsert.params[0].includes(rows[0].desertion_no));
+});
+
+test('runSync: 사진 서버 장애면 DB 를 건드리지 않는다', async () => {
+  const pool = fakePool();
+  const fetchImpl = async () => ({ status: 200, text: async () => JSON.stringify(fixture) });
+  const all = rows.map((r) => r.image_url);
+  await assert.rejects(runSync({ pool, apiKey: 'k', fetchImpl, imageFetchImpl: imageFetch({ throwUrls: all }) }), /너무 많아/);
+  assert.equal(pool.log.length, 0);
 });

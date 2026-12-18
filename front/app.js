@@ -1,4 +1,4 @@
-// 카드·스와이프·보호소 화면 로직 (WU-05: 목업 데이터)
+// 카드·스와이프·보호소 화면 로직 (WU-05 목업, WU-07 실제 API 연동)
 // 보안 규칙 (TECH 7장 프론트 XSS):
 //  - 데이터는 textContent / 속성 대입으로만 출력한다. innerHTML 사용 금지.
 //  - imageUrl 은 https: 만 허용 (목업 모드에서만 같은 출처의 로컬 assets 허용).
@@ -10,6 +10,10 @@
   const DEFAULT_IMAGE = 'assets/default-animal.svg';
   const SWIPE_THRESHOLD = 100; // px — 이 이상 밀면 결정 (TECH 9장)
   const FLY_MS = 280;
+  const PAGE_SIZE = 20; // 한 번에 불러올 장 수
+  const PREFETCH_AT = 5; // 남은 카드가 이 이하이면 다음 묶음을 미리 불러옴
+  const REQUEST_TIMEOUT_MS = 60000; // 요청 제한시간 60초 (TECH 8.4)
+  const WAKE_NOTICE_MS = 3000; // 3초 넘으면 "서버 깨우는 중" 안내
 
   const el = {
     status: document.getElementById('status'),
@@ -34,6 +38,9 @@
     index: 0,
     nextOffset: 0,
     busy: false, // 카드가 날아가는 중이거나 모달이 열려 있음
+    loadingMore: false, // 다음 묶음 불러오는 중
+    moreError: false, // 다음 묶음 불러오기 실패 (다시 시도 대기)
+    gen: 0, // 처음부터 다시 불러올 때마다 증가 — 늦게 온 이전 응답 무시
   };
 
   // ---------- 데이터 ----------
@@ -67,8 +74,86 @@
       if (!res.ok) throw new Error('목업 데이터를 읽지 못함');
       return normalizePage(await res.json());
     }
-    // 실제 API 호출은 WU-07 에서 구현한다.
-    throw new Error('백엔드 연동은 아직 준비되지 않았습니다 (USE_MOCK=false). offset=' + offset);
+    // 실제 API (TECH 6.2). 잠든 무료 서버를 고려해 제한시간 60초 (TECH 8.4)
+    const base = String(CONFIG.API_BASE || '').replace(/\/+$/, '');
+    const url = base + '/api/animals?limit=' + PAGE_SIZE + '&offset=' + offset;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    try {
+      const res = await fetch(url, {
+        signal: controller.signal,
+        headers: { Accept: 'application/json' },
+        credentials: 'omit',
+        cache: 'no-store',
+      });
+      if (!res.ok) throw new Error('서버 응답 ' + res.status);
+      return normalizePage(await res.json());
+    } catch (err) {
+      if (err && err.name === 'AbortError') throw new Error('요청 제한시간 초과');
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  // 3초가 넘게 걸리면 "서버 깨우는 중" 안내로 바꾼다. 반환 함수로 취소.
+  function wakeNotice() {
+    const t = setTimeout(() => {
+      showStatus('산타가 썰매를 준비 중이에요 🛷 잠든 서버를 깨우는 중이라 1분 정도 걸릴 수 있어요.', false);
+    }, WAKE_NOTICE_MS);
+    return () => clearTimeout(t);
+  }
+
+  // 남은 카드가 적으면 다음 묶음을 미리 불러온다 (TECH 9장: 5장 이하 → 다음 20장)
+  function maybePrefetch() {
+    const remaining = state.animals.length - state.index;
+    if (remaining <= PREFETCH_AT && state.nextOffset !== null && !state.loadingMore && !state.moreError) {
+      loadMore();
+    }
+  }
+
+  async function loadMore() {
+    if (state.loadingMore || state.nextOffset === null) return;
+    const gen = state.gen;
+    state.loadingMore = true;
+    state.moreError = false;
+    let cancelWake = null;
+    if (waitingForMore()) {
+      showStatus('다음 친구들을 불러오는 중이에요…', false);
+      cancelWake = wakeNotice();
+    }
+    try {
+      const page = await fetchPage(state.nextOffset);
+      if (gen !== state.gen) return; // 그 사이 처음부터 다시 시작함
+      const seen = new Set(state.animals.map((a) => a.id));
+      page.items.forEach((a) => {
+        if (!seen.has(a.id)) { seen.add(a.id); state.animals.push(a); }
+      });
+      state.nextOffset = page.nextOffset;
+    } catch (err) {
+      if (gen !== state.gen) return;
+      console.warn('다음 묶음 불러오기 실패:', err && err.message);
+      state.moreError = true;
+    } finally {
+      if (cancelWake) cancelWake();
+      if (gen === state.gen) state.loadingMore = false;
+    }
+    if (gen !== state.gen) return;
+    afterMoreLoaded();
+  }
+
+  // 카드를 다 넘겨서 다음 묶음을 기다리는 중인가
+  function waitingForMore() {
+    return !state.busy && !el.dialog.open && !state.animals[state.index];
+  }
+
+  function afterMoreLoaded() {
+    if (state.busy || el.dialog.open) return; // 동작이 끝나면 render() 가 다시 그림
+    // 상태 화면(기다리는 중·오류)을 보고 있었거나 카드가 없으면 다시 그린다
+    if (el.deck.hidden || !state.animals[state.index]) { render(); return; }
+    // 보고 있는 카드는 건드리지 않고, 비어 있던 뒤 카드만 채운다 (드래그 중이어도 안전)
+    if (el.next.hidden) fillCard(el.next, state.animals[state.index + 1]);
+    maybePrefetch();
   }
 
   // ---------- 안전한 출력 ----------
@@ -142,7 +227,13 @@
   function render() {
     const current = state.animals[state.index];
     if (!current) {
-      if (state.animals.length === 0) {
+      if (state.moreError) {
+        showStatus('다음 친구들을 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.', true);
+      } else if (state.loadingMore) {
+        showStatus('다음 친구들을 불러오는 중이에요…', false);
+      } else if (state.nextOffset !== null && state.animals.length > 0) {
+        loadMore(); // 아직 안 불러온 묶음이 있음
+      } else if (state.animals.length === 0) {
         showStatus('지금은 소개할 친구가 없어요. 잠시 후 다시 와 주세요.', false);
       } else {
         showStatus('오늘 소개할 친구를 모두 만났어요 🐾', false);
@@ -154,6 +245,7 @@
     fillCard(el.top, current);
     fillCard(el.next, state.animals[state.index + 1]);
     setButtonsDisabled(false);
+    maybePrefetch();
   }
 
   // ---------- 카드 움직임 ----------
@@ -296,19 +388,35 @@
   // ---------- 시작 ----------
 
   async function start() {
+    const gen = ++state.gen;
+    state.loadingMore = false;
+    state.moreError = false;
     showStatus('친구들을 불러오는 중이에요…', false);
+    const cancelWake = wakeNotice();
     try {
       const page = await fetchPage(0);
+      if (gen !== state.gen) return;
       state.animals = page.items;
       state.nextOffset = page.nextOffset;
       state.index = 0;
+      cancelWake();
       render();
     } catch (err) {
+      cancelWake();
+      if (gen !== state.gen) return;
       console.warn('불러오기 실패:', err && err.message);
-      showStatus('친구들 정보를 불러오지 못했어요.', true);
+      showStatus('친구들 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.', true);
     }
   }
 
-  el.statusRetry.addEventListener('click', start);
+  // 다시 시도: 첫 묶음부터 실패했으면 처음부터, 다음 묶음에서 실패했으면 이어서
+  el.statusRetry.addEventListener('click', () => {
+    if (state.animals.length > 0 && state.moreError) {
+      state.moreError = false;
+      loadMore();
+    } else {
+      start();
+    }
+  });
   start();
 })();

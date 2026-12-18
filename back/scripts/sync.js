@@ -17,6 +17,7 @@ try {
   const sec = ((Date.now() - started) / 1000).toFixed(1);
   console.log(
     `동기화 완료 (${sec}초): 받은 항목 ${result.fetched}건, 제외 ${result.skipped}건, ` +
+      `사진 안 열림 제외 ${result.brokenImages}건, ` +
       `upsert ${result.upserted}건, 삭제 ${result.deleted}건`
   );
 } catch (err) {
