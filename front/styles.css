@@ -1,0 +1,166 @@
+/* 기본 레이아웃 (WU-05). 크리스마스 테마는 WU-06 에서 이 파일에 덧붙인다. */
+*, *::before, *::after { box-sizing: border-box; }
+
+/* 날아가는 카드가 문서 폭을 넓히지 않도록 가로 넘침을 잘라낸다 (모바일에서 화면 축소 방지) */
+html, body { margin: 0; overflow-x: clip; }
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  color: #222;
+  background: #f6f6f6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+[hidden] { display: none !important; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.app-header { text-align: center; padding: 20px 16px 8px; }
+.app-title { margin: 0; font-size: 1.5rem; }
+.app-subtitle { margin: 6px 0 0; color: #666; font-size: 0.95rem; }
+
+.app-main {
+  width: 100%;
+  max-width: 420px;
+  padding: 8px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+/* ---------- 상태 화면 ---------- */
+.status {
+  width: 100%;
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+  background: #fff;
+  border-radius: 16px;
+  padding: 24px;
+}
+.status-message { margin: 0; font-size: 1.1rem; line-height: 1.5; }
+
+/* ---------- 카드 ---------- */
+.deck {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  max-height: 62vh;
+}
+
+.card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.card--next {
+  transform: scale(var(--next-scale, 0.95)) translateY(10px);
+  opacity: 0.9;
+}
+
+.card--top {
+  z-index: 1;
+  cursor: grab;
+  touch-action: pan-y; /* 세로 스크롤은 브라우저, 가로 드래그는 스와이프 */
+  will-change: transform;
+}
+.card--top:active { cursor: grabbing; }
+.card--top:focus-visible { outline: 3px solid #333; outline-offset: 3px; }
+.card--top.is-animating { transition: transform 0.28s ease-out; }
+
+.card-image {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  object-fit: cover;
+  background: #eee;
+  pointer-events: none;
+}
+
+.card-desc {
+  margin: 0;
+  padding: 14px 16px 18px;
+  font-size: 1rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.card-badge {
+  position: absolute;
+  top: 20px;
+  padding: 6px 12px;
+  border: 3px solid currentColor;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 1.2rem;
+  background: rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+}
+.card-badge--skip { right: 20px; color: #555; opacity: var(--skip-opacity, 0); transform: rotate(12deg); }
+.card-badge--pick { left: 20px; color: #0a7a3d; opacity: var(--pick-opacity, 0); transform: rotate(-12deg); }
+
+/* ---------- 버튼 ---------- */
+.actions { display: flex; gap: 12px; width: 100%; }
+
+.btn {
+  flex: 1;
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 2px solid #333;
+  border-radius: 999px;
+  background: #fff;
+  color: #222;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:disabled { opacity: 0.5; cursor: default; }
+.btn:focus-visible { outline: 3px solid #333; outline-offset: 2px; }
+.btn--pick { background: #222; color: #fff; }
+.status .btn { flex: none; min-width: 160px; }
+
+/* ---------- 보호소 모달 ---------- */
+.shelter-dialog {
+  width: min(92vw, 380px);
+  border: none;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+.shelter-dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+.shelter-title { margin: 0 0 16px; font-size: 1.25rem; }
+
+.shelter-info {
+  margin: 0 0 12px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 12px;
+}
+.shelter-info dt { font-weight: 700; color: #555; }
+.shelter-info dd { margin: 0; overflow-wrap: anywhere; }
+.shelter-tel { font-size: 1.15rem; font-weight: 700; color: #0a58ca; }
+.shelter-note { margin: 0 0 16px; color: #666; font-size: 0.9rem; }
+.shelter-dialog .btn { width: 100%; }

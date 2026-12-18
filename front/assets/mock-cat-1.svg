@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="고양이 그림 (목업)">
+  <rect width="400" height="400" fill="#e6efe3"/>
+  <polygon points="105,170 125,70 190,125" fill="#9a9a9a"/>
+  <polygon points="295,170 275,70 210,125" fill="#9a9a9a"/>
+  <circle cx="200" cy="215" r="110" fill="#9a9a9a"/>
+  <ellipse cx="160" cy="200" rx="12" ry="18" fill="#222"/>
+  <ellipse cx="240" cy="200" rx="12" ry="18" fill="#222"/>
+  <polygon points="190,240 210,240 200,252" fill="#e88"/>
+  <path d="M120 245 L170 250 M120 262 L170 258 M280 245 L230 250 M280 262 L230 258" stroke="#555" stroke-width="3"/>
+</svg>

@@ -1,0 +1,59 @@
+{
+  "items": [
+    {
+      "id": "mock-0001",
+      "imageUrl": "assets/mock-dog-1.svg",
+      "description": "개 / 믹스견 · 2023년생 · 암컷 · 사람을 잘 따름 (목업)",
+      "shelter": { "name": "예시보호소 1호", "tel": "000-0000-0000", "addr": "예시시 예시구 예시로 1" }
+    },
+    {
+      "id": "mock-0002",
+      "imageUrl": "assets/mock-cat-1.svg",
+      "description": "고양이 / 코리안숏헤어 · 2024년생 · 수컷 · 얌전하고 조용함 (목업)",
+      "shelter": { "name": "예시보호소 2호", "tel": "000-0000-0001", "addr": "예시시 예시구 예시로 2" }
+    },
+    {
+      "id": "mock-0003",
+      "imageUrl": "assets/mock-dog-2.svg",
+      "description": "개 / 진도견 · 2021년생 · 수컷 · 산책을 좋아함 (목업)",
+      "shelter": { "name": "예시보호소 3호", "tel": "000-0000-0002", "addr": "예시시 예시구 예시로 3" }
+    },
+    {
+      "id": "mock-0004",
+      "imageUrl": "assets/mock-dog-2.svg",
+      "description": "개 / 푸들 · 2022년생 · 암컷 · 활발하고 영리함 (목업)",
+      "shelter": { "name": "예시보호소 4호", "tel": "000-0000-0003", "addr": "예시시 예시구 예시로 4" }
+    },
+    {
+      "id": "mock-0005",
+      "imageUrl": "assets/mock-cat-2.svg",
+      "description": "고양이 / 페르시안 · 2020년생 · 암컷 · 무릎 위를 좋아함 (목업)",
+      "shelter": { "name": "예시보호소 5호", "tel": "000-0000-0004", "addr": "예시시 예시구 예시로 5" }
+    },
+    {
+      "id": "mock-0006",
+      "imageUrl": "javascript:alert(1)",
+      "description": "개 / 시바견 · 2023년생 · 수컷 · <b>태그가 글자로 보이는지</b> 테스트 (목업)",
+      "shelter": { "name": "<img src=x onerror=alert(1)> 예시보호소 6호", "tel": "javascript:alert(1)", "addr": "예시시 예시구 예시로 6" }
+    },
+    {
+      "id": "mock-0007",
+      "imageUrl": "assets/mock-dog-1.svg",
+      "description": "개 / 말티즈 · 2019년생 · 암컷 · 차분한 성격 (목업)",
+      "shelter": { "name": "예시보호소 7호", "tel": "000-0000-0005", "addr": "예시시 예시구 예시로 7" }
+    },
+    {
+      "id": "mock-0008",
+      "imageUrl": "assets/mock-cat-1.svg",
+      "description": "고양이 / 믹스묘 · 2025년생 · 수컷 · 장난감을 좋아함 (목업)",
+      "shelter": { "name": "예시보호소 8호", "tel": "000-0000-0006", "addr": "예시시 예시구 예시로 8" }
+    },
+    {
+      "id": "mock-0009",
+      "imageUrl": "assets/mock-dog-2.svg",
+      "description": "개 / 웰시코기 · 2022년생 · 수컷 · 다른 개와 잘 지냄 (목업)",
+      "shelter": { "name": "예시보호소 9호", "tel": "000-0000-0007", "addr": "예시시 예시구 예시로 9" }
+    }
+  ],
+  "nextOffset": null
+}

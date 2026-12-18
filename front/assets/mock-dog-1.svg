@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="강아지 그림 (목업)">
+  <rect width="400" height="400" fill="#dfe8f2"/>
+  <ellipse cx="120" cy="170" rx="45" ry="80" fill="#8a5a33" transform="rotate(20 120 170)"/>
+  <ellipse cx="280" cy="170" rx="45" ry="80" fill="#8a5a33" transform="rotate(-20 280 170)"/>
+  <circle cx="200" cy="210" r="110" fill="#c8915c"/>
+  <circle cx="160" cy="190" r="12" fill="#222"/>
+  <circle cx="240" cy="190" r="12" fill="#222"/>
+  <ellipse cx="200" cy="245" rx="40" ry="30" fill="#fff" opacity="0.8"/>
+  <ellipse cx="200" cy="232" rx="16" ry="11" fill="#222"/>
+  <path d="M185 262 Q200 275 215 262" stroke="#222" stroke-width="4" fill="none"/>
+</svg>

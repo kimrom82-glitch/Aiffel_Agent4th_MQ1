@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>크리스마스 입양 매칭 — 새 가족을 기다리는 친구들</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1 class="app-title">새 가족을 기다리는 친구들</h1>
+    <p class="app-subtitle">왼쪽으로 넘기고, 오른쪽으로 만나 보세요</p>
+  </header>
+
+  <main class="app-main">
+    <!-- 상태 화면: 로딩 / 오류 / 모두 봄 (app.js 가 문구를 textContent 로 채움) -->
+    <section id="status" class="status" aria-live="polite" hidden>
+      <p id="status-message" class="status-message"></p>
+      <button id="status-retry" class="btn" type="button" hidden>다시 시도</button>
+    </section>
+
+    <!-- 카드 영역: 뒤 카드(미리 깔기) + 앞 카드 -->
+    <section id="deck" class="deck" aria-label="동물 카드" hidden>
+      <article id="card-next" class="card card--next" aria-hidden="true">
+        <img class="card-image" alt="" draggable="false">
+        <p class="card-desc"></p>
+      </article>
+      <article id="card-top" class="card card--top" tabindex="0"
+               aria-describedby="swipe-help">
+        <img class="card-image" alt="" draggable="false">
+        <p class="card-desc"></p>
+        <span class="card-badge card-badge--skip" aria-hidden="true">다음</span>
+        <span class="card-badge card-badge--pick" aria-hidden="true">만나기</span>
+      </article>
+    </section>
+
+    <p id="swipe-help" class="visually-hidden">
+      카드를 왼쪽으로 밀거나 왼쪽 화살표 키를 누르면 다음 친구, 오른쪽으로 밀거나 오른쪽 화살표 키를 누르면 보호소 정보를 봅니다.
+    </p>
+
+    <div id="actions" class="actions" hidden>
+      <button id="btn-skip" class="btn btn--skip" type="button">다음</button>
+      <button id="btn-pick" class="btn btn--pick" type="button">이 아이 만나기</button>
+    </div>
+  </main>
+
+  <!-- 보호소 정보 모달 -->
+  <dialog id="shelter-dialog" class="shelter-dialog" aria-labelledby="shelter-title">
+    <h2 id="shelter-title" class="shelter-title">보호소에 연락해 보세요</h2>
+    <dl class="shelter-info">
+      <dt>보호소</dt>
+      <dd id="shelter-name"></dd>
+      <dt>전화</dt>
+      <dd><a id="shelter-tel" class="shelter-tel"></a><span id="shelter-tel-none" hidden>전화번호 정보가 없어요</span></dd>
+      <dt>주소</dt>
+      <dd id="shelter-addr"></dd>
+    </dl>
+    <p class="shelter-note">입양 상담은 보호소에 직접 연락해 주세요.</p>
+    <button id="shelter-close" class="btn btn--pick" type="button">계속 둘러보기</button>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
