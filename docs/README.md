@@ -9,9 +9,9 @@
 
 | 항목 | 값 |
 |---|---|
-| **현재 단위** | **WU-08 · Render 배포** |
-| 다음 단위 | WU-09 · 최종 점검 |
-| 직전 인계 문서 | [handoff/WU-07.md](handoff/WU-07.md) |
+| **현재 단위** | **WU-09 · 최종 점검** |
+| 다음 단위 | — (마지막 단위) |
+| 직전 인계 문서 | [handoff/WU-08.md](handoff/WU-08.md) |
 | 미결 사항 | **없음** — 전부 결정됨 ([5. 주요 결정 요약](#5-주요-결정-요약)) |
 
 ---
@@ -44,7 +44,7 @@
 | WU-05 카드·스와이프·보호소 (목업) | ✅ | front | PRD 3·4, TECH 6.2·9 | WU-00 | `front/` |
 | WU-06 크리스마스 테마 | ✅ | front | PRD F5, TECH 9 | WU-05 | `front/styles.css`, `front/assets/` |
 | WU-07 프론트–백엔드 연동 | ✅ | front | TECH 6.2·8.4·9, CHECK 2.1 | WU-04, WU-06 | `front/app.js`, `front/config.js` |
-| WU-08 Render 배포 | ⬜ | 배포 | TECH 7.1·8 | WU-07 | Render 서비스 2개 |
+| WU-08 Render 배포 | ✅ | 배포 | TECH 7.1·8 | WU-07 | Render 서비스 2개 |
 | WU-09 최종 점검 | ⬜ | 전체 | CHECK 전체, PRD 5·6 | WU-08 (+ 필요 시 전체) | `4_FINAL_CHECKLIST.md` 결과 칸 |
 
 (약어: PRD = 1_PRD.md, TECH = 2_TECH_SPEC.md, CHECK = 4_FINAL_CHECKLIST.md)

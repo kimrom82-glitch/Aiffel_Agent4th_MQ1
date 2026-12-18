@@ -265,6 +265,11 @@ revoke all on public.rescue_animals from anon, authenticated;
 - 리전: 싱가포르 (한국과 가장 가까움)
 - 소스: GitHub `kimrom82-glitch/Aiffel_Agent4th_MQ1` 의 `main` 브랜치 (Render MCP는 Git 저장소 기반으로 생성)
 - 배포 순서: back 생성 → 주소 확인 → front `config.js` 에 back 주소 기입 → front 생성 → back `CORS_ORIGINS` 에 front 주소 입력 → 동기화 1회 실행 → 화면 확인
+- **실제 서비스 (WU-08)**: back `rescue-xmas-back` → `https://rescue-xmas-back.onrender.com` (헬스체크 `/api/health`), front `rescue-xmas-front` → `https://rescue-xmas-front.onrender.com` (빌드 명령은 Render 가 필수로 요구해 `echo "no build"`, 게시 폴더 `.`). 둘 다 `main` 자동 배포, 루트 폴더 안 변경만 배포됨
+- **front 보안 헤더**: Render MCP 의 `create_static_site` 에 헤더 설정이 없어 **사용자가 대시보드(Static Site → Headers)에서 직접 입력** (경로 `/*`). 비밀 값 아님:
+  - `Content-Security-Policy: default-src self; script-src self; style-src self; img-src self https://openapi.animal.go.kr data:; font-src self; media-src self; connect-src self https://rescue-xmas-back.onrender.com; object-src none; base-uri self; form-action none; frame-ancestors none` (`data:` 는 index.html 의 빈 파비콘 `data:,` 용)
+  - `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()` (HSTS·`nosniff` 는 Render 기본)
+  - back 주소가 바뀌면 CSP `connect-src` 와 `front/config.js` 를 같이 고칠 것
 
 ### 8.4 무료 티어 대응
 - Render 무료 Web Service는 15분 미사용 시 잠듦 → 첫 요청 최대 약 1분 지연. 프론트는 3초 이상 걸리면 "산타가 썰매를 준비 중이에요…" 같은 대기 안내, 요청 제한시간 60초.
