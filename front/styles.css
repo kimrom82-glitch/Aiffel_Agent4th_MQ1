@@ -300,7 +300,8 @@ body::before {
   top: calc(100% + var(--H) * 0.018);
   left: 50%;
   transform: translateX(-50%);
-  width: min(112%, calc(100vw - 16px));
+  /* 최소 320px: 가로 모드처럼 액자가 좁을 때 "이 아이 만나기" 가 두 줄로 꺾여 버튼이 화면 밖으로 넘치지 않게 (WU-09 E-10) */
+  width: min(max(112%, 320px), calc(100vw - 16px));
 }
 .btn {
   min-height: max(44px, calc(var(--H) * 0.058));
@@ -376,6 +377,15 @@ body::before {
 .bgm-toggle:hover { background: #fff; }
 .bgm-toggle:focus-visible { outline: 3px solid var(--xmas-red); outline-offset: 2px; }
 .bgm-toggle[aria-pressed="true"] { border-color: var(--xmas-red); }
+/* 좁은 세로 화면(폰): 버튼 줄이 화면 폭을 거의 다 쓰고 아래 여백이 좁아 오른쪽 아래면 "이 아이 만나기" 를 덮는다
+   → 액자 위 오른쪽(제목 띠 아래, 카드 위)으로 옮긴다 (WU-09 E-10) */
+@media (max-width: 600px) {
+  .bgm-toggle {
+    position: absolute;
+    top: calc(var(--frame-top) - 56px);
+    bottom: auto;
+  }
+}
 
 /* 글씨체: 개구(Gaegu, 귀여운 손글씨) — assets/fonts/gaegu/ 자체 호스팅 (OFL).
    화면에 쓰인 글자의 조각만 내려받음(unicode-range). 불러오기 전에는 시스템 글꼴로 먼저 보임(swap). */

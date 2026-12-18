@@ -43,10 +43,11 @@ export function createApp({ corsOrigins, pool, adminToken, runSync, limits = DEF
   const allowed = new Set(corsOrigins);
 
   app.disable('x-powered-by');
-  // Render 앞단 프록시 2단계(가장자리 프록시 → Render 로드밸런서) 뒤 — 실제 클라이언트 IP 로 rate limit (S12).
-  // 1 이면 요청마다 바뀌는 가장자리 프록시 IP 로 세어져 제한이 걸리지 않았다 (WU-09 운영 점검에서 발견).
+  // Render 의 요청 경로: 클라이언트 → Cloudflare(요청마다 IP 다름) → Render 내부 로드밸런서(10.x) → 컨테이너 안 로컬 프록시(::1) → 앱.
+  // 앞의 프록시 3단계를 믿어야 req.ip 가 실제 클라이언트 IP 가 된다 (WU-09 운영에서 X-Forwarded-For 를 재서 확인).
+  // 1·2 이면 Cloudflare IP 로 세어져 rate limit 이 사실상 걸리지 않았다 (S12).
   // 숫자로 고정해야 클라이언트가 X-Forwarded-For 앞쪽에 가짜 IP 를 넣어도 우회할 수 없다.
-  app.set('trust proxy', 2);
+  app.set('trust proxy', 3);
 
   app.use(helmet()); // HSTS, nosniff, frame 차단 등 (S7·S9)
   app.use(
@@ -57,17 +58,6 @@ export function createApp({ corsOrigins, pool, adminToken, runSync, limits = DEF
     })
   );
   app.use(express.json({ limit: '10kb' }));
-
-  // [임시 진단 — WU-09, 측정 후 바로 제거] 호출한 사람에게 자기 요청의 프록시 관련 헤더만 돌려준다.
-  app.get('/api/_diag-proxy', (req, res) => {
-    const pick = ['x-forwarded-for', 'x-real-ip', 'true-client-ip', 'cf-connecting-ip', 'x-forwarded-proto', 'via', 'forwarded'];
-    res.json({
-      ip: req.ip,
-      ips: req.ips,
-      remote: req.socket.remoteAddress,
-      headers: Object.fromEntries(pick.filter((h) => req.headers[h] !== undefined).map((h) => [h, req.headers[h]])),
-    });
-  });
 
   app.use('/api', createAnimalsRouter({ pool, limiter: makeLimiter(limits.animals) }));
   app.use('/api/admin', createAdminRouter({ adminToken, runSync, limiter: makeLimiter(limits.admin), log }));

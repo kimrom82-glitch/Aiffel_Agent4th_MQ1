@@ -224,7 +224,7 @@ revoke all on public.rescue_animals from anon, authenticated;
 | S9 | `helmet()`, `express.json({ limit: '10kb' })`, 쿼리 파라미터 정수 검증, 공통 에러 핸들러 |
 | S10 | 외부 API 오류 로그에는 상태코드·메시지만 기록 |
 | S11 | [6.3](#63-post-apiadminsync) |
-| S12 | `express-rate-limit`: `/api/animals` IP당 1분 60회 (Q5). Render 앞단 프록시가 2단계(가장자리 프록시 → 로드밸런서)이므로 `app.set('trust proxy', 2)` 설정 (WU-09: 1 이면 요청마다 바뀌는 프록시 IP 로 세어져 제한이 안 걸림을 운영에서 확인하고 수정) |
+| S12 | `express-rate-limit`: `/api/animals` IP당 1분 60회 (Q5). Render 요청 경로가 클라이언트 → Cloudflare → Render 내부 LB → 컨테이너 안 로컬 프록시 → 앱 이므로 `app.set('trust proxy', 3)` 설정 (WU-09: 1·2 이면 요청마다 바뀌는 Cloudflare IP 로 세어져 제한이 안 걸림을 운영에서 확인, `X-Forwarded-For` 를 재서 3으로 수정) |
 | 프론트 XSS | API 데이터는 `textContent`로만 넣고 `innerHTML` 사용 금지. `imageUrl`은 `https:` 인지 확인, 전화번호는 숫자·`-`만 남겨 `tel:` 링크 생성 |
 | 프론트 CSP | Static Site 헤더로 `Content-Security-Policy` 설정 (`connect-src`는 백엔드 주소, `img-src`는 동물 사진 도메인, `media-src 'self'`(배경음악)) |
 
@@ -287,7 +287,7 @@ revoke all on public.rescue_animals from anon, authenticated;
 - **상태 화면**: 로딩 / 서버 깨우는 중 / 오류(다시 시도 버튼) / 모두 봄
 - **이미지 실패**: `onerror` 시 기본 이미지로 대체
 - **크리스마스 테마**: 빨강·초록·금색 팔레트, 따뜻하고 포근한 분위기. **실사 배경 이미지 `front/assets/christmas-bg.webp`**(사용자 제공, 트리·선물·산타옷 고양이·강아지와 가운데 빈 액자) 위에, 카드를 **액자 안쪽 칸에 겹쳐** 놓는다(화면 높이 기준 배치). 카드에 🎀 장식. CSS 눈 효과(`pointer-events: none`, `prefers-reduced-motion` 이면 끔). 배경은 같은 출처 파일이라 CSP 추가 출처 없음 (2026-12-18 사용자 결정, WU-06)
-- **배경음악**: `front/assets/bgm.mp3`(사용자가 만든 곡, **ID3 태그를 모두 지운 사본** — 계정명·생성 기록·가사·표지 제거). 자동 재생 없음: 화면 오른쪽 아래 🔈 버튼(`aria-pressed`)을 눌러야 재생, 볼륨 0.2·반복, 다시 누르면 정지. `preload="none"` 이라 버튼을 누르기 전에는 내려받지 않음. 로직은 `front/music.js`(카드 로직 `app.js` 와 분리). 같은 출처 파일 → WU-08 CSP 에 **`media-src 'self'`** 필요 (2026-12-18 사용자 결정, WU-06)
+- **배경음악**: `front/assets/bgm.mp3`(사용자가 만든 곡, **ID3 태그를 모두 지운 사본** — 계정명·생성 기록·가사·표지 제거). 자동 재생 없음: 화면 오른쪽 아래 🔈 버튼(`aria-pressed`, 폭 600px 이하 화면에서는 버튼과 겹치지 않게 액자 위 오른쪽 — WU-09 E-10)을 눌러야 재생, 볼륨 0.2·반복, 다시 누르면 정지. `preload="none"` 이라 버튼을 누르기 전에는 내려받지 않음. 로직은 `front/music.js`(카드 로직 `app.js` 와 분리). 같은 출처 파일 → WU-08 CSP 에 **`media-src 'self'`** 필요 (2026-12-18 사용자 결정, WU-06)
 - **글씨체**: 개구(Gaegu Bold, OFL) — `front/assets/fonts/gaegu/`(구글 폰트 woff2 조각 89개 ≈1.15MB + `gaegu.css` + `OFL.txt`) **자체 호스팅**. `unicode-range` 라 화면에 쓰인 글자 조각만 받음(첫 화면 약 12조각 ≈360KB), `font-display: swap`. 같은 출처 → CSP 추가 출처 없음 (2026-12-18 사용자 결정, WU-06)
 - **접근성**: 버튼 조작만으로 전체 기능 사용 가능, 이미지 `alt` 에 설명 문구.
 
