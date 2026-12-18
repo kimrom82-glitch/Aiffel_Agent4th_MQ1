@@ -43,7 +43,10 @@ export function createApp({ corsOrigins, pool, adminToken, runSync, limits = DEF
   const allowed = new Set(corsOrigins);
 
   app.disable('x-powered-by');
-  app.set('trust proxy', 1); // Render 프록시 뒤 — 실제 클라이언트 IP 로 rate limit (S12)
+  // Render 앞단 프록시 2단계(가장자리 프록시 → Render 로드밸런서) 뒤 — 실제 클라이언트 IP 로 rate limit (S12).
+  // 1 이면 요청마다 바뀌는 가장자리 프록시 IP 로 세어져 제한이 걸리지 않았다 (WU-09 운영 점검에서 발견).
+  // 숫자로 고정해야 클라이언트가 X-Forwarded-For 앞쪽에 가짜 IP 를 넣어도 우회할 수 없다.
+  app.set('trust proxy', 2);
 
   app.use(helmet()); // HSTS, nosniff, frame 차단 등 (S7·S9)
   app.use(

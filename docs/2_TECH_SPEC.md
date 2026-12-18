@@ -224,7 +224,7 @@ revoke all on public.rescue_animals from anon, authenticated;
 | S9 | `helmet()`, `express.json({ limit: '10kb' })`, 쿼리 파라미터 정수 검증, 공통 에러 핸들러 |
 | S10 | 외부 API 오류 로그에는 상태코드·메시지만 기록 |
 | S11 | [6.3](#63-post-apiadminsync) |
-| S12 | `express-rate-limit`: `/api/animals` IP당 1분 60회 (Q5). Render 프록시 뒤이므로 `app.set('trust proxy', 1)` 설정 |
+| S12 | `express-rate-limit`: `/api/animals` IP당 1분 60회 (Q5). Render 앞단 프록시가 2단계(가장자리 프록시 → 로드밸런서)이므로 `app.set('trust proxy', 2)` 설정 (WU-09: 1 이면 요청마다 바뀌는 프록시 IP 로 세어져 제한이 안 걸림을 운영에서 확인하고 수정) |
 | 프론트 XSS | API 데이터는 `textContent`로만 넣고 `innerHTML` 사용 금지. `imageUrl`은 `https:` 인지 확인, 전화번호는 숫자·`-`만 남겨 `tel:` 링크 생성 |
 | 프론트 CSP | Static Site 헤더로 `Content-Security-Policy` 설정 (`connect-src`는 백엔드 주소, `img-src`는 동물 사진 도메인, `media-src 'self'`(배경음악)) |
 

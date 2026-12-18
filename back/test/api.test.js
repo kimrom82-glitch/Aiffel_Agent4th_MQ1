@@ -255,6 +255,24 @@ describe('rate limit', () => {
     }
   });
 
+  test('프록시 2단계 뒤: 가장자리 프록시 IP 가 바뀌어도, 앞에 가짜 IP 를 넣어도 같은 클라이언트로 센다 (WU-09)', async () => {
+    const ctx = await start({ limits: { animals: { windowMs: 60_000, limit: 3 }, admin: { windowMs: 60_000, limit: 3 } } });
+    try {
+      const codes = [];
+      for (let i = 0; i < 5; i++) {
+        // 형식: [클라이언트가 넣은 가짜 값, ] 실제 클라이언트, 가장자리 프록시(요청마다 다름)
+        const xff = i % 2 ? `10.0.0.${i}, 203.0.113.7, 198.51.100.${i}` : `203.0.113.7, 198.51.100.${i}`;
+        codes.push((await fetch(`${ctx.base}/api/animals?limit=1`, { headers: { 'X-Forwarded-For': xff } })).status);
+      }
+      assert.deepEqual(codes, [200, 200, 200, 429, 429]);
+      // 다른 실제 클라이언트는 따로 센다
+      const other = await fetch(`${ctx.base}/api/animals?limit=1`, { headers: { 'X-Forwarded-For': '203.0.113.99, 198.51.100.1' } });
+      assert.equal(other.status, 200);
+    } finally {
+      await ctx.close();
+    }
+  });
+
   test('관리 API 는 틀린 토큰도 횟수에 포함 → 한도 넘으면 429 (기본 15분 3회)', async () => {
     const ctx = await start({ limits: { animals: { windowMs: 60_000, limit: 100 }, admin: { windowMs: 15 * 60_000, limit: 3 } } });
     try {
