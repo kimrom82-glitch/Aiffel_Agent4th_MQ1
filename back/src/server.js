@@ -58,6 +58,17 @@ export function createApp({ corsOrigins, pool, adminToken, runSync, limits = DEF
   );
   app.use(express.json({ limit: '10kb' }));
 
+  // [임시 진단 — WU-09, 측정 후 바로 제거] 호출한 사람에게 자기 요청의 프록시 관련 헤더만 돌려준다.
+  app.get('/api/_diag-proxy', (req, res) => {
+    const pick = ['x-forwarded-for', 'x-real-ip', 'true-client-ip', 'cf-connecting-ip', 'x-forwarded-proto', 'via', 'forwarded'];
+    res.json({
+      ip: req.ip,
+      ips: req.ips,
+      remote: req.socket.remoteAddress,
+      headers: Object.fromEntries(pick.filter((h) => req.headers[h] !== undefined).map((h) => [h, req.headers[h]])),
+    });
+  });
+
   app.use('/api', createAnimalsRouter({ pool, limiter: makeLimiter(limits.animals) }));
   app.use('/api/admin', createAdminRouter({ adminToken, runSync, limiter: makeLimiter(limits.admin), log }));
 
