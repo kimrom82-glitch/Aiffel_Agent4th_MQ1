@@ -9,9 +9,9 @@
 
 | 항목 | 값 |
 |---|---|
-| **현재 단위** | **WU-03 · 정규화 + 동기화** |
-| 다음 단위 | WU-04 · API 서버 + 보안 |
-| 직전 인계 문서 | [handoff/WU-02.md](handoff/WU-02.md) |
+| **현재 단위** | **WU-04 · API 서버 + 보안** |
+| 다음 단위 | WU-05 · 카드·스와이프·보호소 (목업) |
+| 직전 인계 문서 | [handoff/WU-03.md](handoff/WU-03.md) |
 | 미결 사항 | **없음** — 전부 결정됨 ([5. 주요 결정 요약](#5-주요-결정-요약)) |
 
 ---
@@ -39,7 +39,7 @@
 | WU-00 계획 문서 + CLAUDE.md | ✅ | docs | 전체 | — | `docs/`, `CLAUDE.md` |
 | WU-01 백엔드 골격 + API 응답 확인 | ✅ | back | TECH 2·3·4·7.1 | WU-00 | `back/` |
 | WU-02 Supabase 스키마·RLS | ✅ | DB | TECH 5·8.1·8.2, CHECK 3.4 | WU-00 | `DB/` |
-| WU-03 정규화 + 동기화 | ⬜ | back | TECH 4·5.3 | WU-01, WU-02 | `back/src/services/`, `back/scripts/`, `back/test/` |
+| WU-03 정규화 + 동기화 | ✅ | back | TECH 4·5.3 | WU-01, WU-02 | `back/src/services/`, `back/scripts/`, `back/test/` |
 | WU-04 API 서버 + 보안 | ⬜ | back | TECH 6·7, CHECK 2.2·3.3·3.5·3.6 | WU-03 | `back/src/` |
 | WU-05 카드·스와이프·보호소 (목업) | ⬜ | front | PRD 3·4, TECH 6.2·9 | WU-00 | `front/` |
 | WU-06 크리스마스 테마 | ⬜ | front | PRD F5, TECH 9 | WU-05 | `front/styles.css`, `front/assets/` |
