@@ -407,3 +407,42 @@ body::before {
 .btn { font-size: 1.1rem; }
 .shelter-title { font-size: 1.45rem; }
 .shelter-info, .shelter-note { font-size: 1.05rem; }
+
+/* 브랜드 "Goose Meoseum"(구스 머슴): 배경 도형 없이 거위 그림 + 아래 문구 (영문 기본 글꼴, 검정 50%).
+   PC 는 왼쪽 위, 폭 600px 이하는 왼쪽 아래. 클릭은 통과시켜 카드·버튼 조작을 막지 않는다. */
+.brand {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--H) * 0.012);
+  left: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  pointer-events: none;
+}
+.brand-logo {
+  height: 64px;
+  width: auto;
+  image-rendering: pixelated; /* 픽셀아트를 흐리지 않게 */
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+}
+.brand-name {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.1;
+  color: rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .brand { position: fixed; top: auto; bottom: 6px; left: 8px; gap: 0; }
+  .brand-logo { height: 38px; }
+  .brand-name { font-size: 0.7rem; }
+}
+/* 높이가 낮은 폰(예: 320×568): 버튼 아래 여백이 좁아 "다음" 버튼과 겹치지 않게 더 작게 */
+@media (max-width: 600px) and (max-height: 620px) {
+  .brand { bottom: 3px; left: 6px; }
+  .brand-logo { height: 26px; }
+  .brand-name { font-size: 0.6rem; }
+}

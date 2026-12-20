@@ -171,6 +171,13 @@ revoke all on public.rescue_animals from anon, authenticated;
 4. 전체 동기화가 **성공했을 때만**, 이번에 갱신되지 않은 행(`synced_at < 시작 시각`)을 삭제한다 → 입양·반환된 동물 정리.
 5. 하나의 트랜잭션으로 처리한다.
 
+### 5.4 하루마다 자동 갱신 (방문 시)
+- 공공데이터는 **하루마다 새로 가져와 리셋**한다 (5.3 동기화 = 덮어쓰기 + 없어진 동물 삭제). (2026-12-20 사용자 결정)
+- Render 무료 서버는 15분 미사용 시 잠들어 정해진 시각에 도는 타이머를 쓸 수 없으므로 **방문 시 확인**한다: 서버가 깨어날 때와 `GET /api/animals` 요청 때 `max(synced_at)` 이 `SYNC_MAX_AGE_HOURS`(기본 24) 보다 오래됐으면 **응답을 기다리게 하지 않고 뒤에서** 동기화 (`back/src/services/autoSync.js`).
+- DB 확인은 10분에 한 번만, 동기화 실패 시 1시간 뒤 재시도(공공 API 를 두드리지 않음). 자동 갱신과 관리 API 는 같은 동기화를 함께 써서 겹쳐 실행되지 않는다.
+- 한계: 그날 첫 방문자는 갱신 전 데이터를 볼 수 있고(약 15초 뒤 요청부터 새 데이터), 아무도 방문하지 않으면 갱신하지 않는다. 관리 API·로컬 스크립트로 직접 동기화하는 것도 그대로 가능.
+- 비밀 값 보관 장소는 늘지 않는다 (서버 안에서 직접 동기화).
+
 ---
 
 ## 6. 백엔드 API 명세
@@ -239,6 +246,7 @@ revoke all on public.rescue_animals from anon, authenticated;
 | `ADMIN_SYNC_TOKEN` | **예** | 32바이트 이상 무작위 문자열 |
 | `CORS_ORIGINS` | | 쉼표 구분. 예: `https://<front>.onrender.com,http://localhost:5500` |
 | `SYNC_MAX_ROWS` | | 기본 300 |
+| `SYNC_MAX_AGE_HOURS` | | 기본 24. 마지막 동기화가 이보다 오래되면 방문 시 자동 갱신 (5.4) |
 
 > `SUPABASE_SERVICE_ROLE_KEY` 는 **사용하지 않는다** (pg 직접 접속). 필요 없는 비밀 키는 만들지도, 두지도 않는다.
 
@@ -289,6 +297,7 @@ revoke all on public.rescue_animals from anon, authenticated;
 - **크리스마스 테마**: 빨강·초록·금색 팔레트, 따뜻하고 포근한 분위기. **실사 배경 이미지 `front/assets/christmas-bg.webp`**(사용자 제공, 트리·선물·산타옷 고양이·강아지와 가운데 빈 액자) 위에, 카드를 **액자 안쪽 칸에 겹쳐** 놓는다(화면 높이 기준 배치). 카드에 🎀 장식. CSS 눈 효과(`pointer-events: none`, `prefers-reduced-motion` 이면 끔). 배경은 같은 출처 파일이라 CSP 추가 출처 없음 (2026-12-18 사용자 결정, WU-06)
 - **배경음악**: `front/assets/bgm.mp3`(사용자가 만든 곡, **ID3 태그를 모두 지운 사본** — 계정명·생성 기록·가사·표지 제거). 자동 재생 없음: 화면 오른쪽 아래 🔈 버튼(`aria-pressed`, 폭 600px 이하 화면에서는 버튼과 겹치지 않게 액자 위 오른쪽 — WU-09 E-10)을 눌러야 재생, 볼륨 0.2·반복, 다시 누르면 정지. `preload="none"` 이라 버튼을 누르기 전에는 내려받지 않음. 로직은 `front/music.js`(카드 로직 `app.js` 와 분리). 같은 출처 파일 → WU-08 CSP 에 **`media-src 'self'`** 필요 (2026-12-18 사용자 결정, WU-06)
 - **글씨체**: 개구(Gaegu Bold, OFL) — `front/assets/fonts/gaegu/`(구글 폰트 woff2 조각 89개 ≈1.15MB + `gaegu.css` + `OFL.txt`) **자체 호스팅**. `unicode-range` 라 화면에 쓰인 글자 조각만 받음(첫 화면 약 12조각 ≈360KB), `font-display: swap`. 같은 출처 → CSP 추가 출처 없음 (2026-12-18 사용자 결정, WU-06)
+- **브랜드**: "Goose Meoseum"(구스 머슴) — `front/assets/goose.png`(사용자 제공 거위 픽셀아트 92×106, 메타데이터 없음) 아래에 문구. 배경 도형 없음, 문구는 영문 기본 글꼴·검정 50% 투명. PC 는 왼쪽 위, 폭 600px 이하는 왼쪽 아래(높이 620px 이하면 더 작게), `pointer-events: none`. 같은 출처 파일이라 CSP 추가 출처 없음 (2026-12-20 사용자 결정)
 - **접근성**: 버튼 조작만으로 전체 기능 사용 가능, 이미지 `alt` 에 설명 문구.
 
 ---
@@ -305,4 +314,5 @@ revoke all on public.rescue_animals from anon, authenticated;
 | T6 | Supabase 프로젝트 | **서울 리전(`ap-northeast-2`)에 새 프로젝트 생성** (기존 "ToDo Project"는 건드리지 않음) |
 | T7 | 공공데이터포털 API 키 | 승인 완료, 요청 주소 확인 (4장) |
 | T8 | 원본 서버에서 사진이 안 열리는(404) 동물 | **동기화 때 사진을 확인해 제외** (5.3-2a). 콘솔 에러가 나는 데이터는 넣지 않는다 (WU-07) |
+| T9 | 공공데이터 갱신 주기 | **하루마다 자동 갱신 — 방문 시 확인 방식** (5.4). GitHub Actions(비밀 값 보관처 추가)·Render Cron Job(유료) 대신 선택 (2026-12-20) |
 | C1 | Supabase 공개 키로 직접 읽기 | **차단** — 공개 역할 정책 없음, 권한 회수 (5.2) |

@@ -42,5 +42,7 @@ export function loadConfig({ require = ALL_REQUIRED } = {}) {
       .map((s) => s.trim())
       .filter(Boolean),
     syncMaxRows: parsePositiveInt(env.SYNC_MAX_ROWS, 300, 'SYNC_MAX_ROWS'),
+    // 방문 시 자동 갱신: 마지막 동기화가 이 시간보다 오래되면 뒤에서 동기화 (TECH 5.4)
+    syncMaxAgeHours: parsePositiveInt(env.SYNC_MAX_AGE_HOURS, 24, 'SYNC_MAX_AGE_HOURS'),
   });
 }

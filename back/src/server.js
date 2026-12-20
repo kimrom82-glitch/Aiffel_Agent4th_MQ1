@@ -10,6 +10,7 @@ import { getPool, closePool, safeErrorMessage } from './db.js';
 import { runSync as runSyncService } from './services/sync.js';
 import { createAnimalsRouter } from './routes/animals.js';
 import { createAdminRouter } from './routes/admin.js';
+import { createAutoSync, singleFlight } from './services/autoSync.js';
 
 export const DEFAULT_LIMITS = Object.freeze({
   animals: { windowMs: 60_000, limit: 60 }, // Q5: IP당 1분 60회
@@ -36,9 +37,10 @@ function makeLimiter({ windowMs, limit }) {
  *   runSync: () => Promise<{ upserted: number, deleted: number }>,
  *   limits?: typeof DEFAULT_LIMITS,
  *   log?: { info: Function, error: Function },
+ *   autoSync?: { maybeRefresh: () => Promise<unknown> },  // 방문 시 자동 갱신 (TECH 5.4)
  * }} deps
  */
-export function createApp({ corsOrigins, pool, adminToken, runSync, limits = DEFAULT_LIMITS, log = console }) {
+export function createApp({ corsOrigins, pool, adminToken, runSync, limits = DEFAULT_LIMITS, log = console, autoSync }) {
   const app = express();
   const allowed = new Set(corsOrigins);
 
@@ -58,6 +60,15 @@ export function createApp({ corsOrigins, pool, adminToken, runSync, limits = DEF
     })
   );
   app.use(express.json({ limit: '10kb' }));
+
+  // 방문 시 자동 갱신: 목록 요청이 오면 마지막 동기화가 오래됐는지 확인하고, 오래됐으면 뒤에서 동기화한다.
+  // 응답은 기다리지 않는다 (maybeRefresh 는 오류를 던지지 않음). 확인은 10분에 한 번만 DB 를 본다.
+  if (autoSync) {
+    app.get('/api/animals', (req, res, next) => {
+      autoSync.maybeRefresh();
+      next();
+    });
+  }
 
   app.use('/api', createAnimalsRouter({ pool, limiter: makeLimiter(limits.animals) }));
   app.use('/api/admin', createAdminRouter({ adminToken, runSync, limiter: makeLimiter(limits.admin), log }));
@@ -89,15 +100,27 @@ export function createApp({ corsOrigins, pool, adminToken, runSync, limits = DEF
 async function main() {
   const config = loadConfig();
   const pool = getPool(config.databaseUrl);
+  // 자동 갱신과 관리 API 가 동시에 동기화하지 않도록 하나로 묶는다
+  const syncOnce = singleFlight(() =>
+    runSyncService({ pool, apiKey: config.publicDataApiKey, maxRows: config.syncMaxRows })
+  );
+  const autoSync = createAutoSync({
+    pool,
+    runSync: syncOnce,
+    maxAgeMs: config.syncMaxAgeHours * 60 * 60 * 1000,
+    formatError: safeErrorMessage,
+  });
   const app = createApp({
     corsOrigins: config.corsOrigins,
     pool,
     adminToken: config.adminSyncToken,
-    runSync: () => runSyncService({ pool, apiKey: config.publicDataApiKey, maxRows: config.syncMaxRows }),
+    runSync: syncOnce,
+    autoSync,
   });
 
   const server = app.listen(config.port, () => {
-    console.log(`[server] ${config.nodeEnv} 모드, 포트 ${config.port} 에서 시작 (허용 출처 ${config.corsOrigins.length}개)`);
+    console.log(`[server] ${config.nodeEnv} 모드, 포트 ${config.port} 에서 시작 (허용 출처 ${config.corsOrigins.length}개, 자동 갱신 ${config.syncMaxAgeHours}시간)`);
+    autoSync.maybeRefresh(); // 잠에서 깨어난 직후 한 번 확인 (응답을 막지 않음)
   });
 
   const shutdown = (signal) => {

@@ -9,9 +9,9 @@
 
 | 항목 | 값 |
 |---|---|
-| **현재 단위** | **WU-09 · 최종 점검** |
+| **현재 단위** | — (전 단위 완료, WU-09 최종 점검 끝) |
 | 다음 단위 | — (마지막 단위) |
-| 직전 인계 문서 | [handoff/WU-08.md](handoff/WU-08.md) |
+| 직전 인계 문서 | [handoff/WU-09.md](handoff/WU-09.md) |
 | 미결 사항 | **없음** — 전부 결정됨 ([5. 주요 결정 요약](#5-주요-결정-요약)) |
 
 ---
@@ -45,7 +45,7 @@
 | WU-06 크리스마스 테마 | ✅ | front | PRD F5, TECH 9 | WU-05 | `front/styles.css`, `front/assets/` |
 | WU-07 프론트–백엔드 연동 | ✅ | front | TECH 6.2·8.4·9, CHECK 2.1 | WU-04, WU-06 | `front/app.js`, `front/config.js` |
 | WU-08 Render 배포 | ✅ | 배포 | TECH 7.1·8 | WU-07 | Render 서비스 2개 |
-| WU-09 최종 점검 | ⬜ | 전체 | CHECK 전체, PRD 5·6 | WU-08 (+ 필요 시 전체) | `4_FINAL_CHECKLIST.md` 결과 칸 |
+| WU-09 최종 점검 | ✅ | 전체 | CHECK 전체, PRD 5·6 | WU-08 (+ 필요 시 전체) | `4_FINAL_CHECKLIST.md` 결과 칸 |
 
 (약어: PRD = 1_PRD.md, TECH = 2_TECH_SPEC.md, CHECK = 4_FINAL_CHECKLIST.md)
 
@@ -85,7 +85,7 @@
 | T2 | 비밀 환경변수는 **사용자가 Render 대시보드에서 직접 입력** | WU-08 |
 | T4 | 사진 주소 http→https 변환 (**WU-01 확인 완료**: https 200·JPEG) | WU-03 |
 | Q3·Q6 | 전국·보호중·최대 약 300마리, 최근 공고순 | WU-03, WU-04 |
-| Q4 | 동기화: 로컬 스크립트 + 관리 API 둘 다 | WU-03, WU-04 |
+| Q4·T9 | 동기화: 로컬 스크립트 + 관리 API + **하루마다 방문 시 자동 갱신**(TECH 5.4) | WU-03, WU-04, WU-09 |
 | W4·C4 | `main` 직접 커밋, push는 WU-08. **저장소 공개 → 커밋마다 비밀 값 검사** | 전체 |
 | C3 | 운영 CORS 허용 목록에서 localhost 제거 | WU-08 |
 | C6 | 테마 15분, 최종 점검 45분 | WU-06, WU-09 |
